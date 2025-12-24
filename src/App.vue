@@ -1,31 +1,48 @@
-
 <template>
   <div class="min-h-screen p-6 bg-gray-100">
-    <h1 class="text-4xl text-center text-gray-600 font-bold py-12">My Pokemons</h1>
+    <h1 class="text-4xl text-center text-gray-600 font-bold py-12">
+      My Pokemons
+    </h1>
 
-    <!-- Pokémon list -->
     <PokemonList
-      :current-page="currentPage"
-      :page-size="pageSize"
-      @update:totalCount="totalPokemonCount = $event"
-     />
+        :current-page="page"
+        :page-size="pageSize"
+        @update:totalCount="totalPokemonCount = $event"
+    />
+
+    <v-pagination
+        v-model="page"
+        :pages="totalPages"
+        :range-size="1"
+        active-color="#FF0000"
+    />
   </div>
 </template>
 
-<script setup lang="ts">
-import Pagination from './components/Pagination.vue';
-import PokemonList from './components/PokemonList.vue';
+<script lang="ts">
+import { defineComponent, computed } from 'vue'
+import PokemonList from './components/PokemonList.vue'
+import VPagination from '@hennge/vue3-pagination'
+import '@hennge/vue3-pagination/dist/vue3-pagination.css'
 
-// Reactive state to pass to pagination
-import { ref } from 'vue'
-const currentPage = ref(1)
-const pageSize = 20
-const totalPokemonCount = ref(0)
+export default defineComponent({
+  components: {
+    PokemonList,
+    VPagination
+  },
 
-// Handler for when user clicks a page
-const handlePageChange = (newPage: number) => {
-  currentPage.value = newPage
-}
+  data() {
+    return {
+      page: 1,
+      pageSize: 40,
+      totalPokemonCount: 0
+    }
+  },
+
+  computed: {
+    totalPages(): number {
+      return Math.ceil(this.totalPokemonCount / this.pageSize)
+    }
+  }
+})
 </script>
-
-

@@ -1,4 +1,4 @@
-<template> 
+<template>
   <div class="border-4 p-2" v-if="pokemonDetails">
     <div>{{ pokemonDetails.name }}</div>
     <div>Weight: {{ pokemonDetails.weight }}</div>
@@ -14,41 +14,22 @@
 
 <script setup lang="ts">
  import { ref, onMounted } from 'vue'
-  
-  interface PokemonCardModel {
-  name: string
-  weight: number
-  imageUrl: string
-  types: string[]
-  }
-  //receive prop from pokemonList
-    const props = defineProps<{
-  pokemon: {
-    name: string
-    url: string
-  }
-}>()
+ import {PokemonListItem, PokemonDetails} from "../types/pokemon";
+ import {fetchPokemonDetails} from "../api/pokemon.api";
 
-   const pokemonDetails = ref<PokemonCardModel | null>(null)
+  //receive prop from pokemonList
+ const props = defineProps<{
+   pokemon: PokemonListItem
+ }>()
+
+const pokemonDetails = ref<PokemonDetails | null>(null)
 
 
 onMounted(async () => {
   try {
-    const response = await fetch(props.pokemon.url)
-    const data = await response.json()
-    
-    pokemonDetails.value =  {
-      name: data.name,
-      weight: data.weight,
-      imageUrl:
-        data.sprites.other?.['official-artwork']?.front_default ??
-        data.sprites.front_default ??
-        '',
-      types: data.types.map((t: any) => t.type.name),
-    }
+    pokemonDetails.value = await fetchPokemonDetails(props.pokemon.url)
   } catch (error) {
     console.error(error)
   }
 })
 </script>
-   

@@ -1,55 +1,87 @@
 <template>
-    <!-- vue expects a unique key for each pokemon. so we create key--> 
-    <!-- in third line we pass pokemon object as prop to card vue-->
- <div>
-  <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
-  <PokemonCard
-   v-for="pokemon in pokemons" 
-   v-bind:key="pokemon.name"
-   :pokemon="pokemon" 
-  />
- </div> 
- <!--two way binding we pass the current page as prop and listen for event from child component to update it-->
- <div  class="flex justify-center border rounded px-4 py-4">
-      <Pagination
-       v-model:currentPage="currentPage"
-        :total-items="totalPokemonCount"
-        :page-size="pageSize"
-      />
-</div>
-</div>
+  <!-- Loading -->
+  <p v-if="loading" class="text-center mt-6 text-gray-500">
+    Loading pokémons...
+  </p>
+
+  <!-- Empty state -->
+  <p
+      v-else-if="pokemonResponse && pokemonResponse.results.length === 0"
+      class="text-center mt-6 text-gray-500"
+  >
+    No pokémons to display.
+  </p>
+
+  <!-- List -->
+  <div
+      v-else-if="pokemonResponse"
+      class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6"
+  >
+    <PokemonCard
+        v-for="pokemon in pokemonResponse.results"
+        :key="pokemon.name"
+        :pokemon="pokemon"
+    />
+  </div>
 </template>
 
-<!-- using typescript to extract fields from raw data-->
 <script setup lang="ts">
-import { ref, onMounted, computed, watch } from 'vue'
+import { ref, watch } from 'vue'
 import PokemonCard from './PokemonCard.vue'
-import Pagination from './Pagination.vue'
+import type {PokemonListResponse } from '../types/pokemon'
 
-const currentPage = ref(1)
-const pageSize = 20
-const totalPokemonCount = ref(0)
 
-//how many pokemons to skip when pages change
-const offset = computed(() => (currentPage.value - 1) * pageSize)
- //definde shape of pokemon object
-interface PokemonListItem {
-  name: string
-  url: string
+/**
+ * Props
+ */
+const props = defineProps<{
+  currentPage: number
+  pageSize: number
+}>()
 
-}
-const pokemons = ref<PokemonListItem[]>([])
+/**
+ * Emits
+ */
+const emit = defineEmits<{
+  (e: 'update:totalCount', value: number): void
+}>()
 
+/**
+ * State
+ */
+const pokemonResponse = ref<PokemonListResponse | null>(null)
+const loading = ref(false)
+
+/**
+ * Fetch function
+ */
 const fetchPokemons = async () => {
+  loading.value = true
+
+  const offset = (props.currentPage - 1) * props.pageSize
+
   try {
-    const response = await fetch(`https://pokeapi.co/api/v2/pokemon?limit=${pageSize}&offset=${offset.value}`)
-    const data = await response.json()
-    pokemons.value = data.results
-    totalPokemonCount.value = data.count
+    const response = await fetch(
+        `https://pokeapi.co/api/v2/pokemon?limit=${props.pageSize}&offset=${offset}`
+    )
+    const data: PokemonListResponse = await response.json()
+
+    pokemonResponse.value = data
+    console.log(data);
+    emit('update:totalCount', data.count)
   } catch (error) {
-    console.error(error)
+    console.error('Failed to fetch pokemons', error)
+  } finally {
+    loading.value = false
   }
 }
-onMounted(fetchPokemons)
-watch(currentPage, fetchPokemons)
+
+/**
+ * Watch page changes
+ */
+watch(
+    () => props.currentPage,
+    fetchPokemons,
+    { immediate: true }
+)
 </script>
