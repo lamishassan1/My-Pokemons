@@ -65,6 +65,7 @@ const fetchPokemons = async () => {
         `https://pokeapi.co/api/v2/pokemon?limit=${props.pageSize}&offset=${offset}`
     )
     const data: PokemonListResponse = await response.json()
+    console.log(data);
 
     pokemonResponse.value = data
     console.log(data);

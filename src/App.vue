@@ -19,30 +19,31 @@
   </div>
 </template>
 
-<script lang="ts">
-import { defineComponent, computed } from 'vue'
+<script lang="ts" setup>
+import { computed, ref } from 'vue'
 import PokemonList from './components/PokemonList.vue'
 import VPagination from '@hennge/vue3-pagination'
 import '@hennge/vue3-pagination/dist/vue3-pagination.css'
+import { useRoute, useRouter } from 'vue-router'
 
-export default defineComponent({
-  components: {
-    PokemonList,
-    VPagination
+const route = useRoute()
+const router = useRouter()
+
+// Read page from URL query, default to 1
+const page = computed<number>({
+  get: () => {
+    const p = Number(route.query.page)
+    return isNaN(p) || p < 1 ? 1 : p
   },
-
-  data() {
-    return {
-      page: 1,
-      pageSize: 40,
-      totalPokemonCount: 0
-    }
-  },
-
-  computed: {
-    totalPages(): number {
-      return Math.ceil(this.totalPokemonCount / this.pageSize)
-    }
+  set: (newPage: number) => {
+    router.push({ query: { ...route.query, page: String(newPage) } })
   }
 })
+
+const pageSize = 40
+const totalPokemonCount = ref(0)
+
+const totalPages = computed(() =>
+  Math.ceil(totalPokemonCount.value / pageSize)
+)
 </script>
