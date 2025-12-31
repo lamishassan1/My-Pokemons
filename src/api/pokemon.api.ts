@@ -10,15 +10,20 @@ export async function fetchPokemonDetails(
 
     const data = await response.json()
 
-    const { name, weight, sprites, types } = data
+    const { name, weight, base_experience, sprites, types} = data
 
     return {
         name,
         weight,
+        base_experience,
         imageUrl:
             sprites?.other?.['official-artwork']?.front_default ??
             sprites?.front_default ??
-            '',
+            '', 
+        BackURL:
+        sprites?.other?.['showdown']?.back_default ??
+        sprites?.back_default ?? '',
         types: types.map((t: any) => t.type.name),
+
     }
 }

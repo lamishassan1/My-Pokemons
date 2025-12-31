@@ -15,6 +15,7 @@
         :pages="totalPages"
         :range-size="1"
         active-color="#FF0000"
+        class="justify-center pt-10 text-lg"
     />
   </div>
 </template>
@@ -29,6 +30,7 @@ import { useRoute, useRouter } from 'vue-router'
 const route = useRoute()
 const router = useRouter()
 
+//if p is not a number (NaN) or positive valid number
 // Read page from URL query, default to 1
 const page = computed<number>({
   get: () => {

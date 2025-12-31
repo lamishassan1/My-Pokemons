@@ -6,9 +6,12 @@ export interface PokemonListItem {
 export interface PokemonDetails {
     name: string
     weight: number
+    base_experience: number
     imageUrl: string
     types: string[]
     sprites?: any
+   
+
 }
 
 export interface PokemonListResponse {
